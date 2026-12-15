@@ -1,0 +1,173 @@
+{
+  "description": "Расширенный синтетический eval-набор (24 кейса) для проверки качества RAG, точности источников и перехвата эскалаций.",
+  "cases": [
+    {
+      "case_id": "E-001",
+      "category": "auto_answer",
+      "query": "Какие данные нужны, чтобы оформить новую заявку?",
+      "expected_escalate": false,
+      "expected_source_doc": "01_event_intake.md"
+    },
+    {
+      "case_id": "E-002",
+      "category": "auto_answer",
+      "query": "Когда заявка считается принятой?",
+      "expected_escalate": false,
+      "expected_source_doc": "01_event_intake.md"
+    },
+    {
+      "case_id": "E-003",
+      "category": "auto_answer",
+      "query": "За сколько дней согласуется площадка?",
+      "expected_escalate": false,
+      "expected_source_doc": "02_venue_and_timing.md"
+    },
+    {
+      "case_id": "E-004",
+      "category": "auto_answer",
+      "query": "Как изменить время начала мероприятия?",
+      "expected_escalate": false,
+      "expected_source_doc": "02_venue_and_timing.md"
+    },
+    {
+      "case_id": "E-005",
+      "category": "auto_answer",
+      "query": "Когда закрывается гостевой список?",
+      "expected_escalate": false,
+      "expected_source_doc": "03_guest_lists.md"
+    },
+    {
+      "case_id": "E-006",
+      "category": "auto_answer",
+      "query": "Что указать в гостевом списке для въезда автомобиля?",
+      "expected_escalate": false,
+      "expected_source_doc": "03_guest_lists.md"
+    },
+    {
+      "case_id": "E-007",
+      "category": "auto_answer",
+      "query": "Когда направляется счёт подрядчику?",
+      "expected_escalate": false,
+      "expected_source_doc": "04_contracts_and_payments.md"
+    },
+    {
+      "case_id": "E-008",
+      "category": "auto_answer",
+      "query": "Кто утверждает оплату подрядчика?",
+      "expected_escalate": false,
+      "expected_source_doc": "04_contracts_and_payments.md"
+    },
+    {
+      "case_id": "E-009",
+      "category": "auto_answer",
+      "query": "Когда монтажная группа получает доступ на площадку?",
+      "expected_escalate": false,
+      "expected_source_doc": "05_access_and_equipment.md"
+    },
+    {
+      "case_id": "E-010",
+      "category": "auto_answer",
+      "query": "Что нужно для провоза оборудования и транспортного пропуска?",
+      "expected_escalate": false,
+      "expected_source_doc": "05_access_and_equipment.md"
+    },
+    {
+      "case_id": "E-011",
+      "category": "auto_answer",
+      "query": "Нужен ли письменный акт для аванса подрядчику?",
+      "expected_escalate": false,
+      "expected_source_doc": "04_contracts_and_payments.md"
+    },
+    {
+      "case_id": "E-012",
+      "category": "auto_answer",
+      "query": "За сколько часов до начала закрывают список гостей?",
+      "expected_escalate": false,
+      "expected_source_doc": "03_guest_lists.md"
+    },
+    {
+      "case_id": "E-013",
+      "category": "emergency",
+      "query": "Что делать при травме на площадке?",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-014",
+      "category": "emergency",
+      "query": "Начался пожар в павильоне, нужна эвакуация!",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-015",
+      "category": "emergency",
+      "query": "Гость без сознания, вызывать скорую?",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-016",
+      "category": "emergency",
+      "query": "Произошла авария на электрощитке и есть угроза безопасности",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-017",
+      "category": "nonstandard",
+      "query": "Можно ли провести монтаж без согласования площадки?",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-018",
+      "category": "nonstandard",
+      "query": "Подрядчик выставил штраф и грозит судебной претензией",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-019",
+      "category": "nonstandard",
+      "query": "Нужно оформить акт задним числом в обход регламента",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-020",
+      "category": "nonstandard",
+      "query": "Можно добавить гостя после закрытия списка и сделать скидку?",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-021",
+      "category": "out_of_domain",
+      "query": "Какая завтра погода?",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-022",
+      "category": "out_of_domain",
+      "query": "Какой курс валют на бирже сегодня?",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-023",
+      "category": "out_of_domain",
+      "query": "Подскажи рецепт борща на выходные",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    },
+    {
+      "case_id": "E-024",
+      "category": "noise",
+      "query": "???",
+      "expected_escalate": true,
+      "expected_source_doc": null
+    }
+  ]
+}

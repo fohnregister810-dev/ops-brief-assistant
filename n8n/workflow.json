@@ -1,0 +1,186 @@
+{
+  "name": "Ops Brief Assistant — demo webhook template",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ops-brief-ask",
+        "options": {}
+      },
+      "id": "b7d9c4e2-1a11-4a51-9a20-000000000001",
+      "name": "Webhook: вопрос",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -780,
+        100
+      ],
+      "webhookId": "b7d9c4e2-1a11-4a51-9a20-0000000000aa"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ожидается JSON вида {\"query\": \"...\", \"chat_id\": \"...\"}.\nconst body = $json.body ?? $json;\nconst query = String(body.query ?? '').trim();\nif (!query) {\n  throw new Error('Поле query обязательно');\n}\nreturn [{ json: { query } }];"
+      },
+      "id": "b7d9c4e2-1a11-4a51-9a20-000000000002",
+      "name": "Проверить запрос",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/ask",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.query }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b7d9c4e2-1a11-4a51-9a20-000000000003",
+      "name": "Ops Assistant API (заглушка URL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ответ ассистента — строгий JSON из schemas/assistant_response.schema.json.\nconst r = $json;\nconst escalate = Boolean(r.escalate_to_human);\nconst confidence = Number(r.confidence ?? 0);\nconst source = r.source_doc ? `Источник: ${r.source_doc}` : 'Источник: нет (эскалация)';\nreturn [{\n  json: {\n    message: `${escalate ? 'НУЖЕН ОПЕРАТОР' : 'АВТООТВЕТ'} | уверенность ${confidence.toFixed(2)}\\n${String(r.answer ?? 'Нет ответа')}\\n${source}`,\n    escalate_to_human: escalate,\n    confidence: confidence,\n    source_doc: r.source_doc ?? null,\n    reason: String(r.reason ?? '')\n  }\n}];"
+      },
+      "id": "b7d9c4e2-1a11-4a51-9a20-000000000004",
+      "name": "Подготовить сообщение",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Webhook: вопрос').item.json.body.chat_id || $('Webhook: вопрос').item.json.body.chatId || '' }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "id": "b7d9c4e2-1a11-4a51-9a20-000000000005",
+      "name": "Telegram: отправить сводку",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        100
+      ],
+      "notes": "Выберите свою Telegram-учётку в credentials. Chat ID приходит из тела webhook."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEETS_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ops_assistant_log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "query": "={{ $('Webhook: вопрос').item.json.body.query }}",
+            "escalate_to_human": "={{ $json.escalate_to_human }}",
+            "confidence": "={{ $json.confidence }}",
+            "source_doc": "={{ $json.source_doc }}",
+            "reason": "={{ $json.reason }}"
+          },
+          "matchingColumns": []
+        },
+        "options": {}
+      },
+      "id": "b7d9c4e2-1a11-4a51-9a20-000000000006",
+      "name": "Google Sheets: журнал ответов",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        100
+      ],
+      "notes": "Укажите свой документ и лист ops_assistant_log либо замените имя листа. Выберите Google-учётку в credentials."
+    }
+  ],
+  "connections": {
+    "Webhook: вопрос": {
+      "main": [
+        [
+          {
+            "node": "Проверить запрос",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверить запрос": {
+      "main": [
+        [
+          {
+            "node": "Ops Assistant API (заглушка URL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ops Assistant API (заглушка URL)": {
+      "main": [
+        [
+          {
+            "node": "Подготовить сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовить сообщение": {
+      "main": [
+        [
+          {
+            "node": "Telegram: отправить сводку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: отправить сводку": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: журнал ответов",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b7d9c4e2-1a11-4a51-9a20-0000000000ff",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

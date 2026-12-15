@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ops-brief-assistant"
+version = "0.1.0"
+description = "Демо операционной автоматизации: дифф расписаний, брифы и RAG-ассистент с эскалацией"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["openpyxl>=3.1,<4"]
+
+[project.optional-dependencies]
+sheets = ["gspread>=6,<7", "google-auth>=2.30,<3"]
+dev = ["pytest>=8,<10", "ruff>=0.8,<1"]
+
+[project.scripts]
+ops-brief-assistant = "ops_brief_assistant.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ops_brief_assistant = ["static/*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

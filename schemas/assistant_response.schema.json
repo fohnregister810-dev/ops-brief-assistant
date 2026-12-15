@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ops Brief Assistant response",
+  "description": "Строгий контракт ответа ассистента. confidence — эвристическая уверенность ретривера от 0 до 1, а не откалиброванная вероятность.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "answer",
+    "source_doc",
+    "confidence",
+    "escalate_to_human",
+    "reason"
+  ],
+  "properties": {
+    "answer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Ответ только по найденному регламенту либо сообщение об эскалации."
+    },
+    "source_doc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Имя файла регламента-источника или null, если ответа по базе нет."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Эвристическая уверенность 0…1."
+    },
+    "escalate_to_human": {
+      "type": "boolean",
+      "description": "true — вопрос нужно передать человеку."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Причина ответа или эскалации."
+    }
+  }
+}
